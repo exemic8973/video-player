@@ -363,20 +363,21 @@
       const isPortrait = state.rotation === 90 || state.rotation === 270;
       const wasPortrait = angles[(idx + 3) % 4] === 90 || angles[(idx + 3) % 4] === 270;
 
-      // For YouTube in non-floating mode: swap the video-wrapper aspect ratio
-      // so YouTube's responsive player fills the new orientation naturally.
-      if (isYouTube && !state.isFloating) {
+      // For YouTube: swap the video-wrapper orientation (landscape ↔ portrait).
+      // No CSS transform on the iframe — YouTube's responsive player adapts to
+      // the new container shape. Force a reflow so the iframe picks it up.
+      if (isYouTube) {
         const wrapper = dom.playerContainer.querySelector('.video-wrapper');
         if (wrapper) {
           if (isPortrait && !wasPortrait) {
-            // Swap aspect ratio: 16/9 ↔ 9/16
-            const curAr = wrapper.style.aspectRatio || '16/9';
-            const parts = curAr.split('/');
-            const w = parseFloat(parts[0]) || 16;
-            const h = parseFloat(parts[1]) || 9;
-            wrapper.style.aspectRatio = h + '/' + w;
+            wrapper.style.aspectRatio = '9/16';
           } else if (!isPortrait && wasPortrait) {
             wrapper.style.aspectRatio = '';
+          }
+          // Force YouTube iframe to re-layout to the new container size
+          if (ytPlayer) {
+            ytPlayer.style.width = '99.9%';
+            requestAnimationFrame(() => { ytPlayer.style.width = '100%'; });
           }
         }
       }
