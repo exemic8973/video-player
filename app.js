@@ -349,18 +349,41 @@
       const idx = angles.indexOf(state.rotation);
       state.rotation = angles[(idx + 1) % angles.length];
 
-      // Remove all rotation classes and add the current one
-      const rotEl = (ytPlayer && ytPlayer.tagName === 'IFRAME') ? ytPlayer : dom.video;
-      rotEl.classList.remove('rot-90', 'rot-180', 'rot-270');
-      if (state.rotation !== 0) {
-        rotEl.classList.add('rot-' + state.rotation);
+      const isYouTube = ytPlayer && ytPlayer.tagName === 'IFRAME';
+      const rotEl = isYouTube ? null : dom.video;
+
+      // For native video: apply CSS rotation transform
+      if (rotEl) {
+        rotEl.classList.remove('rot-90', 'rot-180', 'rot-270');
+        if (state.rotation !== 0) {
+          rotEl.classList.add('rot-' + state.rotation);
+        }
       }
 
-      // In floating mode, swap dimensions for portrait rotation (90/270)
+      const isPortrait = state.rotation === 90 || state.rotation === 270;
+      const wasPortrait = angles[(idx + 3) % 4] === 90 || angles[(idx + 3) % 4] === 270;
+
+      // For YouTube in non-floating mode: swap the video-wrapper aspect ratio
+      // so YouTube's responsive player fills the new orientation naturally.
+      if (isYouTube && !state.isFloating) {
+        const wrapper = dom.playerContainer.querySelector('.video-wrapper');
+        if (wrapper) {
+          if (isPortrait && !wasPortrait) {
+            // Swap aspect ratio: 16/9 ↔ 9/16
+            const curAr = wrapper.style.aspectRatio || '16/9';
+            const parts = curAr.split('/');
+            const w = parseFloat(parts[0]) || 16;
+            const h = parseFloat(parts[1]) || 9;
+            wrapper.style.aspectRatio = h + '/' + w;
+          } else if (!isPortrait && wasPortrait) {
+            wrapper.style.aspectRatio = '';
+          }
+        }
+      }
+
+      // In floating mode, swap container dimensions for portrait rotation
       if (state.isFloating) {
         const el = dom.playerContainer;
-        const isPortrait = state.rotation === 90 || state.rotation === 270;
-        const wasPortrait = angles[(idx + 3) % 4] === 90 || angles[(idx + 3) % 4] === 270;
 
         // Moving into portrait: swap width/height
         if (isPortrait && !wasPortrait) {
@@ -369,10 +392,6 @@
           state.floatBaseH = curH;
           el.style.width = curH + 'px';
           el.style.height = state.floatBaseW + 'px';
-          // Info-bar overlays the video (via .portrait CSS) so wrapper fills full container.
-          // The video stays at 100%×100% (no inline dimensions) — the CSS transform
-          // handles the visual rotation. The video-wrapper has overflow:visible so the
-          // rotated video is never clipped.
           el.classList.add('portrait');
         } else if (!isPortrait && wasPortrait) {
           // Moving back to landscape: restore base dimensions

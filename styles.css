@@ -641,13 +641,11 @@ input[type="range"] {
 
 /* In floating mode, rotated video fills the swapped container perfectly.
    Use transform-origin top-left + translate so no clipping occurs. */
-.player-container.floating .video-element.rot-90,
-.player-container.floating iframe.rot-90 {
+.player-container.floating .video-element.rot-90 {
   transform-origin: top left;
   transform: translateY(-100%) rotate(90deg);
 }
-.player-container.floating .video-element.rot-270,
-.player-container.floating iframe.rot-270 {
+.player-container.floating .video-element.rot-270 {
   transform-origin: top left;
   transform: translateX(-100%) rotate(-90deg);
 }
