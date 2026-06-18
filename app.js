@@ -358,28 +358,10 @@
         if (state.rotation !== 0) {
           rotEl.classList.add('rot-' + state.rotation);
         }
-      }
-
-      const isPortrait = state.rotation === 90 || state.rotation === 270;
-      const wasPortrait = angles[(idx + 3) % 4] === 90 || angles[(idx + 3) % 4] === 270;
-
-      // For YouTube: swap the video-wrapper orientation (landscape ↔ portrait).
-      // No CSS transform on the iframe — YouTube's responsive player adapts to
-      // the new container shape. Force a reflow so the iframe picks it up.
-      if (isYouTube) {
-        const wrapper = dom.playerContainer.querySelector('.video-wrapper');
-        if (wrapper) {
-          if (isPortrait && !wasPortrait) {
-            wrapper.style.aspectRatio = '9/16';
-          } else if (!isPortrait && wasPortrait) {
-            wrapper.style.aspectRatio = '';
-          }
-          // Force YouTube iframe to re-layout to the new container size
-          if (ytPlayer) {
-            ytPlayer.style.width = '99.9%';
-            requestAnimationFrame(() => { ytPlayer.style.width = '100%'; });
-          }
-        }
+      } else {
+        // YouTube: rotation isn't possible inside a cross-origin iframe.
+        // Just cycle the state for consistency, no visual effect.
+        return;
       }
 
       // In floating mode, swap container dimensions for portrait rotation
