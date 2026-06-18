@@ -435,6 +435,8 @@
     showControls(show = true) {
       state.controlsVisible = show;
       dom.controls.classList.toggle('visible', show);
+      // Also toggle info-bar buttons (keep info-left for drag handle)
+      dom.playerContainer.classList.toggle('controls-hidden', !show);
       if (show) this.resetControlsTimer();
     },
 
@@ -1419,14 +1421,14 @@
 
   // ─── Mouse idle → hide controls ──────────────────────────
   // Show controls when mouse moves anywhere over the player
+  // Show controls + info-bar buttons on mouse move
   bind(dom.playerContainer, 'mousemove', () => {
     player.showControls(true);
   });
 
-  // When mouse leaves the entire player container, hide only if playing
+  // When mouse leaves, hide after a beat
   bind(dom.playerContainer, 'mouseleave', () => {
     if (state.isPlaying) {
-      // Don't hide immediately — wait a beat so user can come back
       clearTimeout(state.controlsTimer);
       const delay = state.isFloating ? 800 : 2000;
       state.controlsTimer = setTimeout(() => {
@@ -1437,6 +1439,11 @@
 
   bind(dom.controls, 'mousemove', () => {
     if (state.isPlaying) player.resetControlsTimer();
+  });
+
+  // Keep buttons visible when hovering over the info-bar
+  bind(dom.playerContainer.querySelector('.info-bar'), 'mouseenter', () => {
+    if (state.isPlaying) player.showControls(true);
   });
 
   // ─── Touch / mobile: tap to toggle controls ──────────────

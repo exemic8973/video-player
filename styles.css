@@ -437,6 +437,18 @@ input[type="range"] {
   cursor: grabbing;
 }
 
+/* ─── Info-bar auto-hide ─── */
+.info-right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  transition: opacity 0.25s ease;
+}
+.player-container.controls-hidden .info-right {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* ─── Floating controls — minimal like Chrome PiP ─── */
 .player-container.floating .controls-overlay::before {
   background: linear-gradient(transparent 70%, rgba(0, 0, 0, 0.5));
